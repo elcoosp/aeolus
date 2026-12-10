@@ -1720,6 +1720,20 @@ pub(crate) fn decide(
     }
 }
 
+/// The fold key a declaration competes under: the longhand, plus —
+/// for [`Prop::Arbitrary`] — the author's property name, because two
+/// arbitrary declarations with different names are different CSS
+/// properties and must not overwrite each other (the composition
+/// fold keys identically; the CSS arm keeps both).
+fn decl_fold_key(prop: Prop, val: Val) -> (Prop, &'static str) {
+    let name = if prop == Prop::Arbitrary {
+        crate::arbitrary::property_name(val)
+    } else {
+        ""
+    };
+    (prop, name)
+}
+
 /// The shared front-to-back walk: fire the layers the env answers yes
 /// to, resolve their values through the caller's resolver, keep the
 /// last value per longhand in `Prop` order. The attribute-probe seam
@@ -1765,7 +1779,8 @@ fn walk(
                     // The winner's condition rides the parallel conds
                     // (the winner attribution the keyword annotations
                     // key on).
-                    match decls.binary_search_by_key(&decl.prop, |d| d.prop) {
+                    let key = decl_fold_key(decl.prop, decl.val);
+                    match decls.binary_search_by(|d| decl_fold_key(d.prop, d.val).cmp(&key)) {
                         Ok(index) => {
                             decls[index].val = val;
                             conds[index] = layer.cond;
@@ -1825,7 +1840,8 @@ fn walk_pseudo(
         }
         for decl in layer.decls {
             let val = resolve(decl.prop, decl.val)?;
-            match decls.binary_search_by_key(&decl.prop, |d| d.prop) {
+            let key = decl_fold_key(decl.prop, decl.val);
+            match decls.binary_search_by(|d| decl_fold_key(d.prop, d.val).cmp(&key)) {
                 Ok(index) => {
                     decls[index].val = val;
                 }

@@ -470,6 +470,31 @@ fn arbitrary_property_keys_by_author_name() {
     assert!(semi.agree(), "{semi}");
 }
 
+/// Two arbitrary-property declarations with DIFFERENT author names
+/// are different CSS properties: both survive the interp fold (the
+/// compile_interp_emit fuzzer's finding — the fold keyed by `Prop`
+/// alone and the second overwrote the first, while the CSS arm kept
+/// both). Same-name duplicates still fold last-wins.
+#[test]
+fn distinct_arbitrary_properties_both_survive() {
+    let report = metamorphic_check(
+        "[mask-type:luminance] [mask-image:none]",
+        &Config::default(),
+    )
+    .expect("non-empty");
+    assert!(report.agree(), "{report}");
+    let base = &report.situations[0];
+    assert_eq!(base.interp_decls, 2, "both arbitrary properties survive");
+    assert_eq!(base.css_decls, 2);
+    let folded = metamorphic_check(
+        "[mask-type:luminance] [mask-type:alpha]",
+        &Config::default(),
+    )
+    .expect("non-empty");
+    assert!(folded.agree(), "{folded}");
+    assert_eq!(folded.situations[0].interp_decls, 1, "same name folds");
+}
+
 /// Important candidates lower cleanly since the wave-2 grammar and
 /// compose into the whole sheet like any other candidate (the
 /// compile_interp_emit fuzzer's `![<prop>:…]` finding: the checker
