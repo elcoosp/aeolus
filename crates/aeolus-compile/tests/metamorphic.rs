@@ -478,7 +478,7 @@ fn arbitrary_property_keys_by_author_name() {
 /// ` !important` render suffix on the comparison side).
 #[test]
 fn important_candidates_agree() {
-    for input in ["!p-4", "p-4!", "![mask-type:luminance]"] {
+    for input in ["!p-4", "p-4!", "flex!", "![mask-type:luminance]"] {
         let report = metamorphic_check(input, &Config::default()).expect("non-empty");
         assert!(report.agree(), "{input:?}: {report}");
     }

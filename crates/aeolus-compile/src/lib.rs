@@ -2386,9 +2386,9 @@ pub fn keyword_texts_with(
     let (candidates, _degraded) = parse_class_string(input);
     let mut out = Vec::new();
     for candidate in &candidates {
-        if candidate.important {
-            continue;
-        }
+        // Important candidates annotate like any other (the wave-2
+        // grammar lowers them with the important layer origin) — the
+        // keyword alignment queues serve their decls too.
         // The fold runs over the SUPPLIED registrations: a custom
         // variant alias's candidate cond is the alias's own typed
         // condition — the exact key the alignment queues consume (the
