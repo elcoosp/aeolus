@@ -47,10 +47,13 @@ impl Color {
     /// that large is undefined input; the clamp keeps the math finite.
     pub fn oklch(l: f32, c: f32, h_deg: f32, alpha: f32) -> Self {
         let h = h_deg.clamp(-360.0, 360.0).to_radians();
+        // An infinite chroma times sin(0) is NaN, not 0 — the b channel
+        // must degrade to its true limit (0 at hue 0), never poison.
+        let zero_nan = |v: f32| if v.is_nan() { 0.0 } else { v };
         Self {
             l,
-            a: c * h.cos(),
-            b: c * h.sin(),
+            a: zero_nan(c * h.cos()),
+            b: zero_nan(c * h.sin()),
             alpha,
         }
     }
@@ -185,7 +188,7 @@ impl Color {
     /// NaN for negative bases (defense in depth; `to_srgba` never emits
     /// out-of-range values).
     pub fn from_srgb(r: f32, g: f32, b: f32, alpha: f32) -> Self {
-        let clamp01 = |v: f32| v.clamp(0.0, 1.0);
+        let clamp01 = |v: f32| clamp_finite(v, 0.0, 1.0);
         let (r, g, b) = (clamp01(r), clamp01(g), clamp01(b));
         let (l, a, b) =
             oklab_from_linear_srgb(srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b));
@@ -212,13 +215,13 @@ impl Color {
         // (much smaller) out-of-gamut remainder.
         const CHROMA_MAX: f32 = 0.5;
         let c = Color {
-            l: self.l.clamp(0.0, 1.0),
-            a: self.a.clamp(-CHROMA_MAX, CHROMA_MAX),
-            b: self.b.clamp(-CHROMA_MAX, CHROMA_MAX),
+            l: clamp_finite(self.l, 0.0, 1.0),
+            a: clamp_finite(self.a, -CHROMA_MAX, CHROMA_MAX),
+            b: clamp_finite(self.b, -CHROMA_MAX, CHROMA_MAX),
             alpha: self.alpha,
         };
         let (lr, lg, lb) = linear_srgb_from_oklab(c.l, c.a, c.b);
-        let clamp01 = |v: f32| v.clamp(0.0, 1.0);
+        let clamp01 = |v: f32| clamp_finite(v, 0.0, 1.0);
         [
             linear_to_srgb(clamp01(lr)),
             linear_to_srgb(clamp01(lg)),
@@ -272,7 +275,7 @@ impl Color {
         const MAX_STEPS: u32 = 40;
 
         let chroma_full = (self.a * self.a + self.b * self.b).sqrt();
-        let clamped_l = self.l.clamp(0.0, 1.0);
+        let clamped_l = clamp_finite(self.l, 0.0, 1.0);
         // The head of the walk: the ORIGINAL components when nothing
         // clamped (the identity path must be exact), the hue-preserving
         // reconstruction where the finiteness bounds fired.
@@ -433,6 +436,13 @@ fn split_alpha(s: &str) -> Result<(Vec<&str>, f32), ParseError> {
     Ok((parts, alpha))
 }
 
+/// Clamp with a NaN guard: `f32::clamp(NaN, ..)` is NaN, and a NaN
+/// component (direct construction, or an `inf * 0` in polar form) must
+/// degrade to 0, never poison the whole conversion.
+fn clamp_finite(v: f32, lo: f32, hi: f32) -> f32 {
+    if v.is_nan() { 0.0 } else { v.clamp(lo, hi) }
+}
+
 /// Parse a CSS component: `0.5`, `50%` (relative to `scale`), `none` -> 0.
 fn parse_component(s: &str, scale: f32) -> Result<f32, ParseError> {
     let s = s.trim();
@@ -444,6 +454,12 @@ fn parse_component(s: &str, scale: f32) -> Result<f32, ParseError> {
             .trim()
             .parse()
             .map_err(|_| ParseError::new(format!("bad percentage {s:?}")))?;
+        // A literal NaN spelling parses Ok in Rust — refuse it typed.
+        // Overflow to inf is kept: absurd components saturate at their
+        // clamps downstream (the alpha precedent), never NaN.
+        if v.is_nan() {
+            return Err(ParseError::new(format!("bad percentage {s:?}")));
+        }
         // Percentages need a FINITE reference range. For unbounded
         // components (Oklab a/b, Oklch chroma — `scale = INFINITY`) the CSS
         // spec's percentage reference is ±0.4; `v% of INFINITY` would
@@ -452,8 +468,13 @@ fn parse_component(s: &str, scale: f32) -> Result<f32, ParseError> {
         let scale = if scale.is_infinite() { 0.4 } else { scale };
         return Ok(v / 100.0 * scale);
     }
-    s.parse::<f32>()
-        .map_err(|_| ParseError::new(format!("bad number {s:?}")))
+    let v: f32 = s
+        .parse()
+        .map_err(|_| ParseError::new(format!("bad number {s:?}")))?;
+    if v.is_nan() {
+        return Err(ParseError::new(format!("bad number {s:?}")));
+    }
+    Ok(v)
 }
 
 // ---------------------------------------------------------------------------
@@ -632,6 +653,50 @@ mod tests {
         assert!(a.is_finite() && a <= 1.0);
         let c = Color::parse("oklch(0.5 0.1 180 / -42)").unwrap();
         assert_eq!(c.alpha, 0.0, "negative alpha clamps to transparent");
+    }
+
+    /// Fuzz finding: a chroma that overflows f32 (~1e60) parses to inf;
+    /// inf * sin(0°) is NaN and used to poison the b channel. Saturating
+    /// components stay finite end to end; literal NaN components refuse.
+    #[test]
+    fn absurd_chroma_and_nan_components_stay_finite() {
+        let huge = "1".repeat(61);
+        for s in [
+            format!("oklch(0 {huge} 0)"),
+            format!("oklch(0 {huge} 180)"),
+            "oklab(0.5 inf -inf)".to_string(),
+            "oklch(inf inf inf)".to_string(),
+        ] {
+            let c = Color::parse(&s).unwrap();
+            let [r, g, b, a] = c.to_srgba();
+            assert!(
+                r.is_finite() && g.is_finite() && b.is_finite() && a.is_finite(),
+                "{s} must convert to finite sRGB"
+            );
+            let [r, g, b, a] = c.gamut_map().to_srgba();
+            assert!(
+                r.is_finite() && g.is_finite() && b.is_finite() && a.is_finite(),
+                "{s} gamut-mapped must stay finite"
+            );
+        }
+        for s in [
+            "oklch(0 NaN 0)",
+            "oklab(NaN 0 0)",
+            "rgb(NaN 0 0)",
+            "oklch(0 0 NaN)",
+        ] {
+            assert!(Color::parse(s).is_err(), "{s} must refuse typed");
+        }
+        for c in [
+            Color::oklch(0.5, f32::INFINITY, 0.0, 1.0),
+            Color::oklab(f32::NAN, f32::NAN, f32::NAN, f32::NAN),
+        ] {
+            let [r, g, b, a] = c.to_srgba();
+            assert!(
+                r.is_finite() && g.is_finite() && b.is_finite() && a.is_finite(),
+                "directly constructed hostile components must convert finite"
+            );
+        }
     }
 
     /// Over-tolerant equality would merge genuinely different colors.
