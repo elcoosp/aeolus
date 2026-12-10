@@ -675,7 +675,16 @@ fn situation_walk(
                     // CSS arm expands the primitive into the reverse
                     // reset, the calc width pair and the style var
                     // lines (the filter chain's between-child twin).
-                    if let Some(covered) = space_divide_compose(name, value, &rule.body) {
+                    // Only CHILD-selector rules carry them — an
+                    // arbitrary-property VALUE that merely mentions a
+                    // reverse var is author text, compared as text
+                    // (the fuzzer's `[/…:var(--tw-divide-y-reverse)]`
+                    // finding: value-shape detection alone overmatched).
+                    let child_rule = rule.selector.contains(" > :not(:last-child))");
+                    if let Some(covered) = child_rule
+                        .then(|| space_divide_compose(name, value, &rule.body))
+                        .flatten()
+                    {
                         compose_notes.push(MetamorphicNote::SpaceDivideCompose {
                             prop: name.to_string(),
                         });

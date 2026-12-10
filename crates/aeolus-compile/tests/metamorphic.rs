@@ -468,6 +468,12 @@ fn arbitrary_property_keys_by_author_name() {
     // CSS line, never the author's own (the fuzzer's `[<prop>:…9:;]`).
     let semi = metamorphic_check("[mask-type:luminance;]", &Config::default()).expect("non-empty");
     assert!(semi.agree(), "{semi}");
+    // An arbitrary-property VALUE that merely mentions a reverse var
+    // is author text, not a composed line (composed lines ride only
+    // child-selector rules) — compared as text, agreeing.
+    let mention = metamorphic_check("[/x:var(--tw-divide-y-reverse)]", &Config::default())
+        .expect("non-empty");
+    assert!(mention.agree(), "{mention}");
 }
 
 /// The space/divide families' CSS emission is a COMPOSITION (the
