@@ -423,14 +423,14 @@ impl<T: core::clone::Clone, const N: usize> core::ops::deref::Deref for aeolus_c
 pub type aeolus_core::ast::Inline<T, N>::Target = [T]
 pub fn aeolus_core::ast::Inline<T, N>::deref(&self) -> &[T]
 impl<T, const N: usize> core::marker::Forget for aeolus_core::ast::Inline<T, N>
-impl<T, const N: usize> core::marker::Freeze for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::Freeze
+impl<T, const N: usize> core::marker::Freeze for aeolus_core::ast::Inline<T, N> where T: core::marker::Freeze
 impl<T, const N: usize> core::marker::Move for aeolus_core::ast::Inline<T, N>
-impl<T, const N: usize> core::marker::Send for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::Send
-impl<T, const N: usize> core::marker::Sync for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::Sync
-impl<T, const N: usize> core::marker::Unpin for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::Unpin
-impl<T, const N: usize> core::marker::UnsafeUnpin for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::UnsafeUnpin
-impl<T, const N: usize> core::panic::unwind_safe::RefUnwindSafe for aeolus_core::ast::Inline<T, N> where [T; N]: core::panic::unwind_safe::RefUnwindSafe
-impl<T, const N: usize> core::panic::unwind_safe::UnwindSafe for aeolus_core::ast::Inline<T, N> where [T; N]: core::panic::unwind_safe::UnwindSafe
+impl<T, const N: usize> core::marker::Send for aeolus_core::ast::Inline<T, N> where T: core::marker::Send
+impl<T, const N: usize> core::marker::Sync for aeolus_core::ast::Inline<T, N> where T: core::marker::Sync
+impl<T, const N: usize> core::marker::Unpin for aeolus_core::ast::Inline<T, N> where T: core::marker::Unpin
+impl<T, const N: usize> core::marker::UnsafeUnpin for aeolus_core::ast::Inline<T, N> where T: core::marker::UnsafeUnpin
+impl<T, const N: usize> core::panic::unwind_safe::RefUnwindSafe for aeolus_core::ast::Inline<T, N> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T, const N: usize> core::panic::unwind_safe::UnwindSafe for aeolus_core::ast::Inline<T, N> where T: core::panic::unwind_safe::UnwindSafe
 pub struct aeolus_core::ast::Segments<'a, const N: usize>
 impl<'a, const N: usize> aeolus_core::ast::Segments<'a, N>
 pub fn aeolus_core::ast::Segments<'a, N>::as_slice(&self) -> &[&'a str]
@@ -449,14 +449,14 @@ impl<const N: usize> core::fmt::Debug for aeolus_core::ast::Segments<'_, N>
 pub fn aeolus_core::ast::Segments<'_, N>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const N: usize> core::marker::Copy for aeolus_core::ast::Segments<'_, N>
 impl<'a, const N: usize> core::marker::Forget for aeolus_core::ast::Segments<'a, N>
-impl<'a, const N: usize> core::marker::Freeze for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::Freeze
+impl<'a, const N: usize> core::marker::Freeze for aeolus_core::ast::Segments<'a, N>
 impl<'a, const N: usize> core::marker::Move for aeolus_core::ast::Segments<'a, N>
-impl<'a, const N: usize> core::marker::Send for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::Send
-impl<'a, const N: usize> core::marker::Sync for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::Sync
-impl<'a, const N: usize> core::marker::Unpin for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::Unpin
-impl<'a, const N: usize> core::marker::UnsafeUnpin for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::UnsafeUnpin
-impl<'a, const N: usize> core::panic::unwind_safe::RefUnwindSafe for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::panic::unwind_safe::RefUnwindSafe
-impl<'a, const N: usize> core::panic::unwind_safe::UnwindSafe for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::panic::unwind_safe::UnwindSafe
+impl<'a, const N: usize> core::marker::Send for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::marker::Sync for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::marker::Unpin for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::marker::UnsafeUnpin for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::panic::unwind_safe::RefUnwindSafe for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::panic::unwind_safe::UnwindSafe for aeolus_core::ast::Segments<'a, N>
 pub const aeolus_core::ast::INLINE_ELEMENTS: usize
 pub const aeolus_core::ast::INLINE_VARIANTS: usize
 pub mod aeolus_core::cache
@@ -4648,14 +4648,14 @@ impl<T: core::clone::Clone, const N: usize> core::ops::deref::Deref for aeolus_c
 pub type aeolus_core::ast::Inline<T, N>::Target = [T]
 pub fn aeolus_core::ast::Inline<T, N>::deref(&self) -> &[T]
 impl<T, const N: usize> core::marker::Forget for aeolus_core::ast::Inline<T, N>
-impl<T, const N: usize> core::marker::Freeze for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::Freeze
+impl<T, const N: usize> core::marker::Freeze for aeolus_core::ast::Inline<T, N> where T: core::marker::Freeze
 impl<T, const N: usize> core::marker::Move for aeolus_core::ast::Inline<T, N>
-impl<T, const N: usize> core::marker::Send for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::Send
-impl<T, const N: usize> core::marker::Sync for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::Sync
-impl<T, const N: usize> core::marker::Unpin for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::Unpin
-impl<T, const N: usize> core::marker::UnsafeUnpin for aeolus_core::ast::Inline<T, N> where [T; N]: core::marker::UnsafeUnpin
-impl<T, const N: usize> core::panic::unwind_safe::RefUnwindSafe for aeolus_core::ast::Inline<T, N> where [T; N]: core::panic::unwind_safe::RefUnwindSafe
-impl<T, const N: usize> core::panic::unwind_safe::UnwindSafe for aeolus_core::ast::Inline<T, N> where [T; N]: core::panic::unwind_safe::UnwindSafe
+impl<T, const N: usize> core::marker::Send for aeolus_core::ast::Inline<T, N> where T: core::marker::Send
+impl<T, const N: usize> core::marker::Sync for aeolus_core::ast::Inline<T, N> where T: core::marker::Sync
+impl<T, const N: usize> core::marker::Unpin for aeolus_core::ast::Inline<T, N> where T: core::marker::Unpin
+impl<T, const N: usize> core::marker::UnsafeUnpin for aeolus_core::ast::Inline<T, N> where T: core::marker::UnsafeUnpin
+impl<T, const N: usize> core::panic::unwind_safe::RefUnwindSafe for aeolus_core::ast::Inline<T, N> where T: core::panic::unwind_safe::RefUnwindSafe
+impl<T, const N: usize> core::panic::unwind_safe::UnwindSafe for aeolus_core::ast::Inline<T, N> where T: core::panic::unwind_safe::UnwindSafe
 pub struct aeolus_core::Inset
 pub aeolus_core::Inset::bottom: core::option::Option<aeolus_core::plan::SizedValue>
 pub aeolus_core::Inset::left: core::option::Option<aeolus_core::plan::SizedValue>
@@ -5044,14 +5044,14 @@ impl<const N: usize> core::fmt::Debug for aeolus_core::ast::Segments<'_, N>
 pub fn aeolus_core::ast::Segments<'_, N>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 impl<const N: usize> core::marker::Copy for aeolus_core::ast::Segments<'_, N>
 impl<'a, const N: usize> core::marker::Forget for aeolus_core::ast::Segments<'a, N>
-impl<'a, const N: usize> core::marker::Freeze for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::Freeze
+impl<'a, const N: usize> core::marker::Freeze for aeolus_core::ast::Segments<'a, N>
 impl<'a, const N: usize> core::marker::Move for aeolus_core::ast::Segments<'a, N>
-impl<'a, const N: usize> core::marker::Send for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::Send
-impl<'a, const N: usize> core::marker::Sync for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::Sync
-impl<'a, const N: usize> core::marker::Unpin for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::Unpin
-impl<'a, const N: usize> core::marker::UnsafeUnpin for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::marker::UnsafeUnpin
-impl<'a, const N: usize> core::panic::unwind_safe::RefUnwindSafe for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::panic::unwind_safe::RefUnwindSafe
-impl<'a, const N: usize> core::panic::unwind_safe::UnwindSafe for aeolus_core::ast::Segments<'a, N> where [&'a str; N]: core::panic::unwind_safe::UnwindSafe
+impl<'a, const N: usize> core::marker::Send for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::marker::Sync for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::marker::Unpin for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::marker::UnsafeUnpin for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::panic::unwind_safe::RefUnwindSafe for aeolus_core::ast::Segments<'a, N>
+impl<'a, const N: usize> core::panic::unwind_safe::UnwindSafe for aeolus_core::ast::Segments<'a, N>
 pub struct aeolus_core::StyleDiff
 pub aeolus_core::StyleDiff::changed: alloc::vec::Vec<aeolus_core::plan::Slot>
 impl aeolus_core::plan::StyleDiff
