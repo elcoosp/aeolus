@@ -205,6 +205,17 @@ pub enum MetamorphicNote {
         /// IR name — `filter`).
         prop: String,
     },
+    /// A space/divide composed line (`border-inline-end-width:
+    /// calc(1px * calc(1 - var(--tw-divide-x-reverse)))` — the
+    /// between-child families' v4 emission form): the CSS arm
+    /// expands the primitive (`--tw-divide-x: 1px`) into the reverse
+    /// reset, the calc width pair and the style var lines. The IR
+    /// keeps the PRIMITIVE; the composition is counted here, never
+    /// compared as text.
+    SpaceDivideCompose {
+        /// The composed line's CSS property name, as rendered.
+        prop: String,
+    },
 }
 
 impl fmt::Display for MetamorphicNote {
@@ -230,6 +241,12 @@ impl fmt::Display for MetamorphicNote {
                 "the {prop} chain line is the CSS cascade's own \
                  composition (the filter family's var-chain form); the \
                  IR keeps the primitives the vars name"
+            ),
+            MetamorphicNote::SpaceDivideCompose { prop } => write!(
+                f,
+                "the {prop} line is the CSS cascade's own composition \
+                 (the space/divide between-child form); the IR keeps \
+                 the primitive the calc lines reference"
             ),
             MetamorphicNote::ContainerUnqueried => write!(
                 f,
@@ -607,6 +624,11 @@ fn situation_walk(
     // pair's dark half wins).
     let mut css_map: BTreeMap<String, String> = BTreeMap::new();
     let mut compose_notes: Vec<MetamorphicNote> = Vec::new();
+    // The interp primitives a space/divide composed line covers
+    // (`--tw-divide-x` covered by its calc pair): counted with the
+    // note, never mismatched as interp-only.
+    let mut composed_covered: std::collections::HashSet<&'static str> =
+        std::collections::HashSet::new();
     for candidate in lowered {
         if !fires(env, &candidate.conds) {
             continue;
@@ -647,6 +669,17 @@ fn situation_walk(
                         compose_notes.push(MetamorphicNote::FilterCompose {
                             prop: css_prop_to_ir(name).to_string(),
                         });
+                        continue;
+                    }
+                    // The space/divide families' composed lines: the
+                    // CSS arm expands the primitive into the reverse
+                    // reset, the calc width pair and the style var
+                    // lines (the filter chain's between-child twin).
+                    if let Some(covered) = space_divide_compose(name, value, &rule.body) {
+                        compose_notes.push(MetamorphicNote::SpaceDivideCompose {
+                            prop: name.to_string(),
+                        });
+                        composed_covered.extend(covered);
                         continue;
                     }
                     css_map.insert(css_prop_to_ir(name).to_string(), value.to_string());
@@ -723,7 +756,8 @@ fn situation_walk(
     for (prop, interp_text) in &interp_map {
         let covered = css_map
             .get(prop)
-            .is_some_and(|text| is_token_reference(text));
+            .is_some_and(|text| is_token_reference(text))
+            || composed_covered.contains(prop.as_str());
         if !css_map.contains_key(prop) && !covered {
             mismatches.push(MetamorphicMismatch {
                 prop: prop.clone(),
@@ -1149,6 +1183,33 @@ fn pseudo_target(cond: Cond) -> Option<&'static str> {
         Cond::DetailsContent => Some("::details-content"),
         _ => None,
     }
+}
+
+/// Whether a CSS line is one of the space/divide families' composed
+/// lines, and which interp primitive(s) it covers: the calc width
+/// lines reference the axis reverse var, the reset lines ARE the
+/// reverse var, and the style lines define/read `--tw-border-style`
+/// (the divide-style expansion's own pair). Ordinary longhand lines
+/// never match: a normal `border-top-width: 2px` carries no var.
+fn space_divide_compose(name: &str, value: &str, rule_body: &str) -> Option<Vec<&'static str>> {
+    const AXES: &[(&str, &str)] = &[
+        ("--tw-divide-x-reverse", "--tw-divide-x"),
+        ("--tw-divide-y-reverse", "--tw-divide-y"),
+        ("--tw-space-x-reverse", "--tw-space-x"),
+        ("--tw-space-y-reverse", "--tw-space-y"),
+    ];
+    for &(reverse, primitive) in AXES {
+        if name == reverse || value.contains(&format!("var({reverse})")) {
+            return Some(vec![primitive, reverse]);
+        }
+    }
+    if value == "var(--tw-border-style)" || name == "--tw-border-style" {
+        return Some(vec!["--tw-divide-style"]);
+    }
+    if name == "border-style" && rule_body.contains("--tw-border-style:") {
+        return Some(vec!["--tw-divide-style"]);
+    }
+    None
 }
 
 /// The one CSS property name that overrides the IR longhand's name —

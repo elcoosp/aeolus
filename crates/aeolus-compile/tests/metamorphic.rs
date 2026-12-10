@@ -470,6 +470,36 @@ fn arbitrary_property_keys_by_author_name() {
     assert!(semi.agree(), "{semi}");
 }
 
+/// The space/divide families' CSS emission is a COMPOSITION (the
+/// reverse reset, the calc width pair, the style var lines) over
+/// the IR's primitive — counted as typed notes, never mismatches
+/// (the fuzzer's `divide-x` finding; the filter chain's twin).
+#[test]
+fn space_divide_compositions_are_counted_notes() {
+    for input in [
+        "divide-x",
+        "divide-x-4",
+        "divide-y",
+        "divide-y-2",
+        "divide-solid",
+        "space-x-4",
+        "space-y-4",
+        "divide-x-4 divide-x-reverse",
+        "space-x-4 space-x-reverse",
+    ] {
+        let report = metamorphic_check(input, &Config::default()).expect("non-empty");
+        assert!(report.agree(), "{input:?}: {report}");
+        assert!(
+            report
+                .notes
+                .iter()
+                .any(|note| matches!(note, MetamorphicNote::SpaceDivideCompose { .. })),
+            "{input:?} must count its composed lines: {:?}",
+            report.notes
+        );
+    }
+}
+
 /// Bare sibling roots (`border-y`, `ring`, …) carry a colour-sibling
 /// row whose shape accepts the bare root but has no arm to lower:
 /// the width row lowers the class, and that shape miss stays quiet
