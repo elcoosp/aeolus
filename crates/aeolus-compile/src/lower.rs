@@ -97,12 +97,17 @@ pub(crate) const REASON_SHAPE_MISMATCH: &str = "the row's shape contract accepte
 /// underscores, the whole `name: value` text interns into the leak
 /// pool, and the declaration rides the appended
 /// [`aeolus_ir::Prop::Arbitrary`] arm. The author owns the CSS
-/// validity (the `Val::Verbatim` contract); an empty value is the
-/// malformed boundary, typed.
+/// validity (the `Val::Verbatim` contract); an empty name or value is
+/// the malformed boundary, typed.
 pub(crate) fn property_to_decls(arb: Arb<'_>) -> Result<Vec<Decl>, Reject> {
     let name = arb.hint.ok_or(Reject::Value {
         reason: arbitrary::REASON_ARBITRARY_PROPERTY,
     })?;
+    if name.trim().is_empty() {
+        return Err(Reject::Value {
+            reason: arbitrary::REASON_ARBITRARY_PROPERTY_NAME_EMPTY,
+        });
+    }
     let value = arbitrary::decode_underscores(arb.value);
     if value.is_empty() {
         return Err(Reject::Value {
@@ -124,6 +129,11 @@ pub(crate) fn property_to_css(arb: Arb<'_>) -> Result<Vec<CssDecl>, Reject> {
     let name = arb.hint.ok_or(Reject::Value {
         reason: arbitrary::REASON_ARBITRARY_PROPERTY,
     })?;
+    if name.trim().is_empty() {
+        return Err(Reject::Value {
+            reason: arbitrary::REASON_ARBITRARY_PROPERTY_NAME_EMPTY,
+        });
+    }
     let value = arbitrary::decode_underscores(arb.value);
     if value.is_empty() {
         return Err(Reject::Value {

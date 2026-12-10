@@ -193,6 +193,10 @@ pub(crate) const REASON_ARBITRARY_PROPERTY_EMPTY: &str = "the property declarati
      ([mask-type:] spells no value) — a truncated declaration is a boundary, never a broken-CSS \
      passthrough";
 
+pub(crate) const REASON_ARBITRARY_PROPERTY_NAME_EMPTY: &str = "the property declaration's name is empty \
+     ([:mask-type] spells no property) — a truncated declaration is a boundary, never a broken-CSS \
+     passthrough";
+
 /// The PROPERTY NAME a `Prop::Arbitrary` declaration carries — the
 /// composition's fold key (the one key the longhand bitset cannot
 /// carry: the name is the author's, unbounded). The name is the
@@ -233,6 +237,7 @@ pub(crate) fn is_boundary_reason(reason: &str) -> bool {
             | REASON_ARBITRARY_HINT
             | REASON_ARBITRARY_PROPERTY
             | REASON_ARBITRARY_PROPERTY_EMPTY
+            | REASON_ARBITRARY_PROPERTY_NAME_EMPTY
             | REASON_ARBITRARY_COMPOSITE
             | REASON_ARBITRARY_MALFORMED
             | REASON_ARBITRARY_COMPOSITE_NEGATIVE

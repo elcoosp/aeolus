@@ -444,3 +444,65 @@ fn themed_with_variant_alias_agrees_in_both_modes() {
     assert!(dark.mismatches.is_empty(), "{:#?}", dark.mismatches);
     assert!(dark.env.dark, "the dark walk probes the dark mode");
 }
+
+/// A bare arbitrary-property declaration keys by the AUTHOR's property
+/// name on both sides (the interp's `Prop::Arbitrary` fold key is the
+/// IR's, not a CSS property): `[mask-type:luminance]` agrees
+/// declaration-for-declaration (the compile_interp_emit fuzzer's
+/// finding — the checker once keyed the interp side
+/// "arbitrary-property" against the CSS side's "mask-type").
+#[test]
+fn arbitrary_property_keys_by_author_name() {
+    let report = metamorphic_check("[mask-type:luminance]", &Config::default()).expect("non-empty");
+    assert!(report.agree(), "{report}");
+    let base = report
+        .situations
+        .iter()
+        .find(|s| s.label == "base")
+        .expect("the base situation is walked");
+    assert_eq!(base.interp_decls, 1);
+    assert_eq!(base.css_decls, 1);
+    assert!(base.mismatches.is_empty(), "{:#?}", base.mismatches);
+    // An author value ending in `;` rides verbatim on both sides —
+    // the checker strips exactly ONE terminator semicolon from the
+    // CSS line, never the author's own (the fuzzer's `[<prop>:…9:;]`).
+    let semi = metamorphic_check("[mask-type:luminance;]", &Config::default()).expect("non-empty");
+    assert!(semi.agree(), "{semi}");
+}
+
+/// Important candidates lower cleanly since the wave-2 grammar and
+/// compose into the whole sheet like any other candidate (the
+/// compile_interp_emit fuzzer's `![<prop>:…]` finding: the checker
+/// once skipped important candidates per-candidate, breaking the
+/// compositional identity, and never stripped the CSS arm's
+/// ` !important` render suffix on the comparison side).
+#[test]
+fn important_candidates_agree() {
+    for input in ["!p-4", "p-4!", "![mask-type:luminance]"] {
+        let report = metamorphic_check(input, &Config::default()).expect("non-empty");
+        assert!(report.agree(), "{input:?}: {report}");
+    }
+}
+
+/// An EMPTY property name (`[:value]`) is the malformed boundary the
+/// empty-value arm already pins — typed on both channels, never a
+/// clean lowering (the fuzzer's `[:\u{e}]` crash: both walks emitted
+/// the broken declaration and the checker keyed the halves apart).
+#[test]
+fn empty_property_name_is_a_typed_boundary() {
+    for input in ["[:luminance]", "[:\u{e}]"] {
+        let compiled = aeolus_compile::compile(input, &Config::default()).expect("non-empty");
+        assert!(
+            !compiled.diagnostics.is_empty(),
+            "{input:?} must refuse typed on the compile walk"
+        );
+        let sheet = aeolus_compile::emit_css(input, &Config::default()).expect("non-empty");
+        assert!(
+            !sheet.diagnostics.is_empty(),
+            "{input:?} must refuse typed on the CSS walk"
+        );
+        let report = metamorphic_check(input, &Config::default()).expect("non-empty");
+        assert!(report.diagnostics_equal, "channels drifted on {input:?}");
+        assert!(report.agree(), "{report}");
+    }
+}

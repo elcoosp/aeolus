@@ -444,6 +444,10 @@ pub fn metamorphic_check_theme_with(
 struct Lowered {
     raw: String,
     conds: Vec<Cond>,
+    /// The candidate's author-important flag (the wave-2 grammar): the
+    /// CSS arm renders the ` !important` suffix the interp decls do
+    /// not carry as text — the comparison strips it for these.
+    important: bool,
     sheet: CssSheet,
     /// The candidate carries a pseudo-element variant — a separate
     /// render target, out of the element cascade both sides.
@@ -489,9 +493,11 @@ fn run(
     let kw_map = keyword_map(input, config)?;
     let mut lowered: Vec<Lowered> = Vec::new();
     for candidate in &candidates {
-        if candidate.important {
-            continue; // never lowers (the diagnostic rides both channels)
-        }
+        // Important candidates lower cleanly since the wave-2 grammar
+        // (the important layer origin, the CSS ` !important` suffix) —
+        // they compose into the whole sheet like any other candidate.
+        // (The checker's original skip predates that grammar and broke
+        // the compositional identity on every important input.)
         let mut conds = Vec::with_capacity(candidate.variants.len());
         let mut pseudo = None;
         let mut classified = true;
@@ -522,6 +528,7 @@ fn run(
         lowered.push(Lowered {
             raw: candidate.raw.to_string(),
             conds,
+            important: candidate.important,
             sheet: sheet_c,
             pseudo,
         });
@@ -614,7 +621,20 @@ fn situation_walk(
             }
             for line in rule.body.lines() {
                 if let Some((name, value)) = line.split_once(": ") {
-                    let value = value.trim_end_matches(';');
+                    // ONE trailing `;` is the declaration terminator —
+                    // an author value may itself end in `;` (the
+                    // arbitrary-property verbatim), and stripping all
+                    // of them ate the author's own (the fuzzer's
+                    // `[<prop>:…9:;]` finding).
+                    let value = value.strip_suffix(';').unwrap_or(value);
+                    // The important candidate's CSS suffix: the interp
+                    // decl carries the origin as cascade metadata, not
+                    // text — strip the render suffix so the texts meet.
+                    let value = if candidate.important {
+                        value.strip_suffix(" !important").unwrap_or(value)
+                    } else {
+                        value
+                    };
                     // The filter family's chain lines: the composition
                     // re-declarations the primitive rules carry beside
                     // their var lines (the filter chain; the backdrop
@@ -649,7 +669,23 @@ fn situation_walk(
             let cond = resolved.conds.get(index).copied().unwrap_or(Cond::Base);
             let kw = kw_map.get(&(cond, decl.prop)).copied();
             if let Some(text) = value_text(decl.val, kw) {
-                interp_map.insert(decl.prop.name().to_string(), text);
+                // An arbitrary-property declaration keys by the
+                // AUTHOR's property name (the verbatim text's prefix
+                // before the first `:`), value the remainder — the
+                // CSS arm renders `name: value` as its own line, so
+                // the two sides key identically. `Prop::name()`'s
+                // "arbitrary-property" label is the IR fold key, not
+                // a CSS property.
+                let (key, text) = if decl.prop == Prop::Arbitrary {
+                    let name = crate::arbitrary::property_name(decl.val).to_string();
+                    let value = text
+                        .split_once(": ")
+                        .map_or_else(|| text.clone(), |(_, v)| v.to_string());
+                    (name, value)
+                } else {
+                    (decl.prop.name().to_string(), text)
+                };
+                interp_map.insert(key, text);
             }
             // A `Val` the text form cannot carry (a host source's
             // non-colour escape) is an honest mismatch, not a lie.
