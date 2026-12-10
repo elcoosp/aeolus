@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-rust-version = "1.88"
+rust-version = "1.100.1"
 # Git-only while the V1 pipeline assembles (plan §3.2) — like
 # aeolus-syntax/aeolus-data/aeolus-ir, publish = false until the P2
 # pipeline completes; the backends re-target onto `Program` (§7) before

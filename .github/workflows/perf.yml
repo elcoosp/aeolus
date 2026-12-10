@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.96
+      - uses: dtolnay/rust-toolchain@1.100.1
       - name: Run the stable perf-contract harness
         run: cargo bench -p aeolus-gpui --bench perf_contract | tee bench-output.txt
       - name: Compare against the committed baselines

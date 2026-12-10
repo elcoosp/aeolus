@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-rust-version = "1.96"
+rust-version = "1.100.1"
 # Not publishable in v0.1.0: depends on the path dependency to aeolus-core
 # (crates.io rejects path dependencies in published metadata). Follows the
 # aeolus-xilem / aeolus-floem / aeolus-iced / aeolus-egui precedent. See

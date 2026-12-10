@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-rust-version = "1.88"
+rust-version = "1.100.1"
 # Git-only while the V1 pipeline assembles (plan §3.2). The generator
 # story landed 2026-11 as P2's last named slice: the committed tables
 # ARE the source of truth, `codegen::GeneratedArtifact` renders the

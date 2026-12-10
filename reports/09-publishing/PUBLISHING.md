@@ -1,8 +1,12 @@
 # Publishing — what ships in v0.1.0 and what is gated
 
-Status: **aeolus-core and aeolus-macro are publishable today** (`cargo
-package` succeeds, no local path dependencies leak into their manifests).
-The three backend crates are `publish = false` in v0.1.0, with the reason
+Status: **aeolus-core is publishable today** (`cargo package` succeeds,
+no local path dependencies leak into its manifest). `aeolus-macro` is
+`publish = false` like the rest of the V1 pipeline: it depends on
+aeolus-compile / aeolus-theme / aeolus-codegen-gpui (all git-only), so
+packaging it fails crates.io resolution until the pipeline publishes as
+a set — the CI `package` job therefore packages aeolus-core alone. The
+three backend crates are `publish = false` in v0.1.0, with the reason
 recorded here.
 
 ## Phase-1 decision record (options a / b / c)
@@ -34,20 +38,17 @@ blocker. Findings from the audited sources:
 | crate | version | `cargo package` | notes |
 |---|---|---|---|
 | `aeolus-core` | 0.1.0 | ✅ | zero dependencies; `#![deny(missing_docs)]`; `MIT OR Apache-2.0` license files present at repo root |
-| `aeolus-macro` | 0.1.0 | ✅ | depends only on `aeolus-core` (version + path) |
+| `aeolus-macro` | 0.1.0 | ❌ publish = false | depends on the git-only pipeline (aeolus-compile / aeolus-theme / aeolus-codegen-gpui); packaging fails crates.io resolution until the pipeline publishes as a set |
 
 Commands (as verified on the release branch):
 
 ```sh
-cargo package -p aeolus-core -p aeolus-macro --allow-dirty --no-verify
+cargo package -p aeolus-core --allow-dirty --no-verify
 ```
 
-Publishing-order caveat: `cargo package -p aeolus-macro` **alone** resolves
-`aeolus-core` from the crates.io index and therefore fails until
-`aeolus-core` is actually published (`error: no matching package named
-aeolus-core found`). This is inherent crates.io behavior, not a defect:
-publish `aeolus-core` first, then `aeolus-macro`. The two-crate invocation
-above is the verification used for v0.1.0.
+Publishing-order caveat: once the pipeline crates publish, publish
+`aeolus-core` first, then the pipeline, then `aeolus-macro` (crates.io
+resolution order), and restore `aeolus-macro` to the CI `package` job.
 
 ## What is gated to v0.2 (and why)
 

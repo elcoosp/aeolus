@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-rust-version = "1.88"
+rust-version = "1.100.1"
 # The driver is workspace tooling: it never publishes (the rows it
 # generates from live in aeolus-data, a git-only crate).
 publish = false

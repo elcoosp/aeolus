@@ -28,23 +28,22 @@ env:
   RUSTDOCFLAGS: -D warnings
 
 jobs:
-  # F9 (v0.2): the MSRV gate is SPLIT — aeolus-core/aeolus-macro/aeolus-cli
-  # stay at 1.88 (the CLI keeps the core's zero-dependency discipline; its
-  # manifest's rust-version is gated HERE, not just claimed — the README's
-  # "1.88 gates core/macro/cli" line had no CI job behind it),
-  # while the backend crates need 1.96 (masonry 0.4's requirement, which
-  # v0.1's full-workspace MSRV claim violated).
+  # The MSRV gate at the latest stable Rust (1.100.1). The old split
+  # (1.88 core / 1.96 backends) died when the dependency graph moved
+  # past it — smol_str/uuid need 1.89, notify-types 1.91, the slint
+  # stack 1.92 and masonry 1.96, so `cargo +1.88 check` failed at
+  # resolution before compiling anything (xtask/gpui/gpui-component
+  # were unreachable on 1.88 through their transitive deps). Every
+  # manifest's `rust-version` is pinned to 1.100.1 and gated HERE, not
+  # just claimed.
   msrv-core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.88
-      # The 1.88 set: the publishable pair, the CLI, the five V1
-      # pipeline crates, the P3 runtime/codegen set and the P5 LSP
-      # surface (each declares rust-version = 1.88 — gated here, not
-      # just claimed; the rt/codegen/codegen-gpui/lsp quartet joined
-      # after their manifests declared 1.88 but the job never named
-      # them — the drift the form-state handoff fixed).
+      - uses: dtolnay/rust-toolchain@1.100.1
+      # The core set: the publishable pair, the CLI, the five V1
+      # pipeline crates, the P3 runtime/codegen set, the GPUI lane,
+      # xtask and the P5 LSP surface.
       - run: >-
           cargo check -p aeolus-core -p aeolus-macro -p aeolus-cli
           -p aeolus-syntax -p aeolus-data -p aeolus-ir
@@ -57,8 +56,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.96
-      - run: cargo check -p aeolus-xilem -p aeolus-floem -p aeolus-iced -p aeolus-egui -p aeolus-slint -p aeolus-shadcn
+      - uses: dtolnay/rust-toolchain@1.100.1
+      # Slint's fontique pulls yeslogic-fontconfig-sys on Linux, whose
+      # build script probes pkg-config for fontconfig — the runner
+      # image ships the runtime but not the `-dev` package.
+      - name: Install fontconfig (the slint backend's native probe)
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
+      - run: >-
+          cargo check -p aeolus-xilem -p aeolus-floem -p aeolus-iced
+          -p aeolus-egui -p aeolus-slint -p aeolus-shadcn
+          -p aeolus-gpui-component
 
   # Plan §3.2's crate-table note ("no_std + alloc capable, borrowed") —
   # gated HERE, not just claimed: the lexer builds without std for a
@@ -89,6 +96,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+      # --workspace reaches aeolus-slint → fontique →
+      # yeslogic-fontconfig-sys, which probes pkg-config on Linux.
+      - name: Install fontconfig (the slint backend's native probe)
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
   test:
@@ -96,13 +107,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Linux is the gate; macOS/Windows run the same suite when available
-        # (floem gates its muda dep to Linux, so the muda-stub patch is
-        # inert on the other targets — the patch itself is unconditional).
+        # Linux is the gate; macOS/Windows run the same suite when available.
+        # (floem depends on muda on Linux, macOS and Windows alike, and
+        # the workspace's muda-stub patch is unconditional — the stub
+        # covers the macOS/Windows muda surface too:
+        # crates/muda-stub.)
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Install fontconfig (the slint backend's native probe, Linux only)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
       - run: cargo test --workspace
 
   doc:
@@ -110,6 +126,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Install fontconfig (the slint backend's native probe)
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
       - run: cargo doc --workspace --no-deps
         env:
           RUSTDOCFLAGS: -D warnings
@@ -121,8 +139,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       # The publishable set (see reports/09-publishing/PUBLISHING.md):
-      # core first, then macro (crates.io resolution order).
-      - run: cargo package -p aeolus-core -p aeolus-macro --allow-dirty --no-verify
+      # aeolus-core alone. aeolus-macro rode this job beside core, but
+      # it now depends on the git-only pipeline crates
+      # (aeolus-compile/aeolus-theme/aeolus-codegen-gpui, all
+      # publish = false), so packaging it fails resolution against
+      # crates.io ("no matching package named aeolus-codegen-gpui")
+      # until the pipeline publishes as a set.
+      - run: cargo package -p aeolus-core --allow-dirty --no-verify
 
   deny:
     runs-on: ubuntu-latest
@@ -140,7 +163,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@nightly
-      - uses: taiki-e/install-action@cargo-fuzz
+      # The `@cargo-fuzz` ref form resolved to "no tool specified" (the
+      # action's dependabot warning) and installed nothing; name the
+      # tool through the v2 input instead.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz
       - name: Fuzz 60s per target
         run: |
           # All seven targets in fuzz/Cargo.toml — parse_variant and

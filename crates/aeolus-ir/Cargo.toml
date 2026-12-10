@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-rust-version = "1.88"
+rust-version = "1.100.1"
 # The V1 stack is net-new API on the road to 1.0 ("breaking the API is
 # allowed and expected", the architecture plan says); it stays git-only
 # until the compiler pipeline (aeolus-theme / aeolus-codegen) lands.

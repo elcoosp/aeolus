@@ -14,7 +14,7 @@
     <a href="https://github.com/elcoosp/aeolus/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/elcoosp/aeolus/ci.yml?style=flat-square&label=CI" alt="CI"/></a>
     <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.19.0-blue?style=flat-square" alt="Version 0.19.0"/></a>
     <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square" alt="License: MIT OR Apache-2.0"/></a>
-    <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/MSRV-1.88_core_%C2%B7_1.96_framework_backends-blue?style=flat-square" alt="MSRV: 1.88 core and GPUI, 1.96 framework backends"/></a>
+    <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/MSRV-1.100.1-blue?style=flat-square" alt="MSRV: 1.100.1"/></a>
     <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/tested-Linux_%7C_macOS_%7C_Windows-blue?style=flat-square" alt="Tested on Linux, macOS, and Windows"/></a>
   </p>
 </div>
@@ -50,8 +50,8 @@ it compiles it through the full V1 pipeline at macro-expansion time and emits a 
 
 ## Quickstart
 
-Rust **1.88** for the compiler set, CLI and the GPUI lane; the five framework backends and
-`aeolus-shadcn` build on **1.96** (their pinned frameworks' own requirement).
+Rust **1.100.1** (the latest stable) for the whole workspace — every
+crate's `rust-version` is pinned there and gated in CI.
 Crates are consumed from git (see [Status](#status--roadmap)):
 
 ```toml
@@ -450,7 +450,7 @@ differential oracle — no big-bang migration.
 
 ## Crate map
 
-**Compiler** (zero-dep core discipline; MSRV 1.88)
+**Compiler** (zero-dep core discipline; MSRV 1.100.1)
 
 | Crate            | Role                                                                                                                   |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------- |

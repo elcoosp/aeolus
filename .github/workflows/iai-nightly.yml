@@ -23,6 +23,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@nightly
       - name: Install valgrind (the iai-callgrind contract)
         run: sudo apt-get update && sudo apt-get install -y valgrind
+      # The bench harness shells out to `iai-callgrind-runner` from
+      # PATH (or $IAI_CALLGRIND_RUNNER); nothing installed it, so the
+      # run died with "No such file or directory" before measuring.
+      - name: Install iai-callgrind-runner
+        # Pinned to the library version in Cargo.lock (iai-callgrind
+        # 0.14.2's dev-dependency): runner and library move together.
+        run: cargo install iai-callgrind-runner --version 0.14.2 --locked
       - name: Run the instruction-count golden
         run: |
           cargo +nightly bench -p aeolus-gpui --features iai --bench iai_contract \

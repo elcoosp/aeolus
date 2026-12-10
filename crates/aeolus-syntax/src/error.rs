@@ -79,7 +79,7 @@ impl fmt::Display for LexError {
     }
 }
 
-// `core::error::Error` (stable 1.81, under the crate's 1.88 MSRV) — the
+// `core::error::Error` (stable 1.81, under the crate's MSRV) — the
 // no_std face's trait impl (the `std` version was the last std tie).
 impl core::error::Error for LexError {}
 

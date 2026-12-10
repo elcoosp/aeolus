@@ -152,7 +152,7 @@ fn_params_excessive_bools = "allow"
 # element hints, per-family flags); a params struct would obscure the 1:1
 # mapping to the Tailwind utility shape it resolves.
 too_many_arguments = "allow"
-# `as_chunks` stabilized after the core MSRV (1.88); the cache's FxHasher
+# `as_chunks` stabilized after the core's original 1.88 MSRV; the cache's FxHasher
 # keeps the `chunks_exact(8)` form for MSRV parity (documented in place).
 chunks_exact_to_as_chunks = "allow"
 # The proc-macro grammar (aeolus-macro) is a hand-written token walk (the
