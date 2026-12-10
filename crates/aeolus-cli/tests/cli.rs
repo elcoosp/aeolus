@@ -777,7 +777,9 @@ fn build_renders_one_deduped_artifact_to_stdout() {
     assert_eq!(out.matches(".rounded-md {").count(), 1, "{out}");
     // The themeless default: the colour token stays the typed boundary.
     assert!(err.contains("bg-primary"), "{err}");
-    assert!(err.contains("src/view.rs"), "{err}");
+    // Path separators are the host's (`src\view.rs` on Windows): the
+    // pin is on the rendered relative path, separator-normalized.
+    assert!(err.replace('\\', "/").contains("src/view.rs"), "{err}");
     assert!(
         !out.contains(":root"),
         "no vars block without a table: {out}"
