@@ -61,9 +61,21 @@ fn color_literals_use_slint_hex_order() {
     // Opaque → #RRGGBB; alpha carried LAST (slint's hex grammar), unlike
     // the Rust API's 0xAARRGGBB.
     let c = aeolus_core::Color::from_srgb(0.1, 0.2, 0.3, 1.0);
-    // (the oklab→sRGB round trip is stable here; the last digit is what
-    // the transfer function actually produces)
-    assert_eq!(color_snippet(c), "#1A334C");
+    // Channels land within one step of (26, 51, 76): the oklab→sRGB
+    // round trip sits on .5 boundaries (0.1·255 = 25.5), so the last
+    // digit is the platform transfer function's rounding — the pin
+    // here is channel ORDER and the #RRGGBB shape, not the boundary bit.
+    let hex = color_snippet(c);
+    assert_eq!(hex.len(), 7, "{hex}");
+    let channel =
+        |range: std::ops::Range<usize>| u8::from_str_radix(&hex[range], 16).expect("hex pairs");
+    for (range, expected) in [(1..3, 26), (3..5, 51), (5..7, 76)] {
+        let got = i16::from(channel(range));
+        assert!(
+            (got - expected).abs() <= 1,
+            "{hex}: channel {got} vs expected {expected}±1"
+        );
+    }
     let translucent = c.with_alpha(0.5);
     assert!(
         color_snippet(translucent).ends_with("80"),
