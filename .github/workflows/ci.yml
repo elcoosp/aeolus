@@ -41,6 +41,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.100.1
+      # xtask pulls every backend (incl. slint → fontique →
+      # yeslogic-fontconfig-sys), so this job needs the probe too.
+      - name: Install fontconfig (the slint backend's native probe)
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
       # The core set: the publishable pair, the CLI, the five V1
       # pipeline crates, the P3 runtime/codegen set, the GPUI lane,
       # xtask and the P5 LSP surface.
@@ -176,5 +180,8 @@ jobs:
           # compile_interp_emit (the plan §5.3 metamorphic line) joined
           # the set with the aeolus-compile dependency.
           for t in parse_class_string color_parse cn theme_from_css parse_variant probe_eval compile_interp_emit; do
-            cargo +nightly fuzz run "$t" -- -max_total_time=60 -rss_limit_mb=4096
+            # Explicit gnu target: cargo-fuzz's Linux default is the
+            # musl triple, whose std the minimal nightly install does
+            # not ship (and whose static libc rejects the sanitizer).
+            cargo +nightly fuzz run "$t" --target x86_64-unknown-linux-gnu -- -max_total_time=60 -rss_limit_mb=4096
           done
