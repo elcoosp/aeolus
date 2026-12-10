@@ -470,6 +470,21 @@ fn arbitrary_property_keys_by_author_name() {
     assert!(semi.agree(), "{semi}");
 }
 
+/// Bare sibling roots (`border-y`, `ring`, …) carry a colour-sibling
+/// row whose shape accepts the bare root but has no arm to lower:
+/// the width row lowers the class, and that shape miss stays quiet
+/// on BOTH walks (the compile walk's sibling-row gate — the CSS
+/// walk once lacked it and reported a spurious shape mismatch
+/// beside the correct rule; the fuzzer's finding).
+#[test]
+fn bare_sibling_roots_agree() {
+    for input in ["border-y", "border", "ring", "outline"] {
+        let report = metamorphic_check(input, &Config::default()).expect("non-empty");
+        assert!(report.diagnostics_equal, "{input:?} drifted: {report}");
+        assert!(report.agree(), "{input:?}: {report}");
+    }
+}
+
 /// A `/label` suffix on a breakpoint spelling (`lg/foo:`) is outside
 /// the typed surface on BOTH walks — the compile walk once folded it
 /// to the breakpoint (ignoring the label) while the CSS arm refused

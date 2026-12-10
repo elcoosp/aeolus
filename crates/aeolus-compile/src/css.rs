@@ -500,6 +500,25 @@ pub(crate) fn run_css(
                                 }
                                 continue;
                             }
+                            // The sibling-row gate's non-arbitrary
+                            // half (the IR walk's own, mirrored): a
+                            // shape miss on a row whose ROOT another
+                            // row already took stays quiet — the bare
+                            // `border-y`/`ring`/`border` roots carry a
+                            // colour-sibling row whose shape accepts
+                            // the bare root but has no arm to lower,
+                            // and that refusal must not shadow the
+                            // class the width row lowered.
+                            if !decls.is_empty()
+                                && matches!(
+                                    reject,
+                                    lower::Reject::Value {
+                                        reason: lower::REASON_SHAPE_MISMATCH
+                                    }
+                                )
+                            {
+                                continue;
+                            }
                             diagnostics.push(reject_diagnostic(
                                 candidate,
                                 effective_body,
