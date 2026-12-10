@@ -198,8 +198,14 @@ pub(crate) fn classify_builtin(variant: &str) -> Option<Cond> {
         Some((name, label)) => (name, Some(label)),
         None => (variant, None),
     };
-    if let Some(bp) = breakpoint(name) {
-        return Some(Cond::Bp(bp));
+    // The breakpoint arms take NO `/label` suffix: `lg/foo:` is not a
+    // breakpoint spelling (labels are the group/peer/container forms'
+    // payloads), and the CSS arm's at-rule derivation refuses it too —
+    // one refusal set (the fuzzer's `lg/<garbage>:` drift finding).
+    if label.is_none() {
+        if let Some(bp) = breakpoint(name) {
+            return Some(Cond::Bp(bp));
+        }
     }
     // The parent-relative has-probes: the label split happened above
     // (the label rides the CSS head only, the group-hover precedent),
@@ -265,11 +271,13 @@ pub(crate) fn classify_builtin(variant: &str) -> Option<Cond> {
     if let Some(test) = bare {
         return Some(Cond::Structural(test));
     }
-    if let Some(rest) = name.strip_prefix("min-") {
-        return breakpoint(rest).map(Cond::Min);
-    }
-    if let Some(rest) = name.strip_prefix("max-") {
-        return breakpoint(rest).map(Cond::Max);
+    if label.is_none() {
+        if let Some(rest) = name.strip_prefix("min-") {
+            return breakpoint(rest).map(Cond::Min);
+        }
+        if let Some(rest) = name.strip_prefix("max-") {
+            return breakpoint(rest).map(Cond::Max);
+        }
     }
     // The container forms are the ONE family whose label is SEMANTIC:
     // the name names which container the query tests (the v0.9

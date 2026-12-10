@@ -470,6 +470,26 @@ fn arbitrary_property_keys_by_author_name() {
     assert!(semi.agree(), "{semi}");
 }
 
+/// A `/label` suffix on a breakpoint spelling (`lg/foo:`) is outside
+/// the typed surface on BOTH walks — the compile walk once folded it
+/// to the breakpoint (ignoring the label) while the CSS arm refused
+/// it, drifting the diagnostic channels (the fuzzer's finding).
+#[test]
+fn labelled_breakpoint_variants_refuse_on_both_channels() {
+    for input in [
+        "lg/foo:p-4",
+        "min-lg/foo:p-4",
+        "max-lg/:p-4",
+        "lg/\u{1a}\0\0:p-4",
+    ] {
+        let report = metamorphic_check(input, &Config::default()).expect("non-empty");
+        assert!(
+            report.diagnostics_equal,
+            "{input:?} drifted: compile vs css diagnostics differ ({report})"
+        );
+    }
+}
+
 /// Two arbitrary-property declarations with DIFFERENT author names
 /// are different CSS properties: both survive the interp fold (the
 /// compile_interp_emit fuzzer's finding — the fold keyed by `Prop`
