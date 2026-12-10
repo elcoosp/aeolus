@@ -42,7 +42,7 @@
 //!   carries them, so the chain refuses with the lane's name (the
 //!   frozen-program lane keeps the real output).
 //! * **All-or-nothing.** One refused declaration refuses the whole
-//!   emit (the honest-failure contract, [`GpuiEmit`]'s shape): never a
+//!   emit (the honest-failure contract, [`crate::GpuiEmit`]'s shape): never a
 //!   partial chain, never a silent drop.
 //!
 //! The differential target: for a string the chain CAN express, the
@@ -89,10 +89,10 @@ const ACCUMULATOR_UNSUPPORTED: &str = "the walk composes this family through its
      output";
 
 /// The builder-chain emit target: one program in, the builder-call
-/// closure out ([`Emit`]'s second GPUI shape beside [`GpuiEmit`]).
+/// closure out ([`Emit`]'s second GPUI shape beside [`crate::GpuiEmit`]).
 ///
 /// `keywords` is parallel to the flattened declarations (layer-major
-/// order — the annotation convention [`GpuiEmit`] freezes); a missing
+/// order — the annotation convention [`crate::GpuiEmit`] freezes); a missing
 /// entry renders as `""` (no row text, the row-length miss).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct GpuiBuilderEmit<'a> {
@@ -119,7 +119,7 @@ impl Emit for GpuiBuilderEmit<'_> {
 /// Render one compiled program as the GPUI builder-call closure.
 /// `keywords` is parallel to the flattened declarations (layer-major
 /// order). The static emit's per-declaration gate
-/// ([`decl_unsupported_reason`]) runs FIRST — its refusals stand —
+/// (`decl_unsupported_reason`) runs FIRST — its refusals stand —
 /// then the chain's own gate refuses the conditional families, the
 /// theme-token slots and the state-accumulator longhands; any refusal
 /// refuses the whole emit.

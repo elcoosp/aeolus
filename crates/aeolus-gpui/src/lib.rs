@@ -119,7 +119,7 @@ pub use aeolus_rt::{ContainerBound, ContainerProbe, ContainerState, MeasuredCont
 /// closure tokens name (the emit (a) END FORM, the plan §3.2 status
 /// note's "backend method calls … the P3 codegen crate's surface").
 /// The codegen emitter
-/// ([`aeolus_codegen_gpui::lower_class_builder`]) renders one stable
+/// (`aeolus_codegen_gpui::lower_class_builder`) renders one stable
 /// `::aeolus_gpui::chain::` path per constructor, so a consumer needs
 /// no `gpui` naming of its own; the trait methods the closure chains
 /// resolve through [`Styled`], which rides the prelude beside
@@ -183,7 +183,7 @@ fn mark_frame() {}
 /// debug-assert: a thread that never renders a frame — a test, a
 /// headless walk, a non-UI thread — sets its env EXPLICITLY here (or
 /// reads through the `tw_env*` entries' explicit `Env` values), and
-/// [`env`]'s debug-assert (plan §3.5: "add a debug-assert that
+/// [`env()`]'s debug-assert (plan §3.5: "add a debug-assert that
 /// `begin_frame` ran") stays quiet. An unframed read without this
 /// refuses in debug builds — the resting default's dark/viewport
 /// answers would ride silently.
@@ -2014,7 +2014,7 @@ pub fn text_align_value(keyword: &str) -> TextAlign {
 /// Refresh the probe environment from the window: dark mode and the
 /// viewport width in rem. Call once per render; [`AeolusRoot`] does it
 /// for you. The call marks the thread's frame environment (plan
-/// §3.5's debug-assert in [`env`] keys on it).
+/// §3.5's debug-assert in [`env()`] keys on it).
 pub fn begin_frame(window: &gpui::Window) {
     mark_frame();
     let rem = window.rem_size();

@@ -240,7 +240,7 @@ pub fn cn_static(input: TokenStream) -> TokenStream {
 /// at expansion time (plan `docs/AEOLUS_V1_ARCHITECTURE.md` §3.2
 /// status: "The backend METHOD calls the emit (a) end form implies
 /// (`FlexDirection::Column`, builder chains) remain the P3 codegen
-/// crate's surface"). Applied through [`TwExt::tw_chain`], the per-frame
+/// crate's surface"). Applied through `TwExt::tw_chain`, the per-frame
 /// cost is the builder calls themselves — no walk, no dispatch.
 ///
 /// The embedded shadcn bake rides (the T0 literals — the chain carries

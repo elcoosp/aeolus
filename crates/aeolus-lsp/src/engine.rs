@@ -315,7 +315,7 @@ impl AeolusEngine {
     /// protocol's own application order), a ranged change's positions
     /// riding the CURRENT text's UTF-16 pairs — the engine's own byte
     /// conversion (the position conversions this module owns, clamped
-    /// the way [`offset_of`]'s documented contract clamps: a column
+    /// the way `offset_of`'s documented contract clamps: a column
     /// inside a multi-byte character to that character's start, a
     /// column past the line's end to the line end). A range-less
     /// change is the full-text replace — the backward-compat shape a

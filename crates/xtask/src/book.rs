@@ -20,7 +20,7 @@
 //!   `cargo xtask gen-book` writes them; the byte drift is pinned in
 //!   `crates/xtask/tests/book.rs` (plain `cargo test`, no driver needed).
 //! * **The structural contract** is the whole-book walk
-//!   ([`verify_book`]): every `docs/book/src/SUMMARY.md` entry resolves
+//!   ([`verify`]): every `docs/book/src/SUMMARY.md` entry resolves
 //!   to a chapter file, every `{{#include}}` target exists (mdbook
 //!   resolves them at build time — a moved page would break the build),
 //!   and `book.toml` carries the `[book]` table with the `title`/`src`
@@ -330,7 +330,7 @@ pub fn gen_book(root: &Path, check: bool, out: &mut dyn std::io::Write) -> i32 {
 
 /// `cargo xtask verify-book` — the whole gate: the generated chapters'
 /// byte drift (verify mode over [`artifacts`]) AND the structural walk
-/// ([`structure_checks`]). Exit 1 on ANY failure; the report is the
+/// (`structure_checks`). Exit 1 on ANY failure; the report is the
 /// full inventory either way.
 pub fn verify(root: &Path, out: &mut dyn std::io::Write) -> i32 {
     let mut exit = crate::EXIT_OK;

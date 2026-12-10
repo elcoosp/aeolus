@@ -249,7 +249,7 @@ pub fn emit_static_program(program: &Program, keywords: &[&str]) -> TokenStream 
 }
 
 /// The §4 perf contract's OUTLINED emit face: ONE call to
-/// [`aeolus_rt::StaticProgramBuilder::assemble`] taking the frozen data
+/// `aeolus_rt::StaticProgramBuilder::assemble` taking the frozen data
 /// as the two `&'static` slices — no per-layer `const` bindings at the
 /// call site (the reference face's `const DECLS_N` items materialize
 /// per call site; the outlined face's slice literals live inside the

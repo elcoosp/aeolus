@@ -5,7 +5,7 @@
 //! across its probes — native when a probe lands without a report
 //! entry naming it, polyfill for the emulated slots this crate
 //! composes, refused with the report's own reason text otherwise. The
-//! committed table ([`aeolus_codegen::caps_tables::SLINT_CAPABILITIES`]) is THIS
+//! committed table (`aeolus_codegen::caps_tables::SLINT_CAPABILITIES`) is THIS
 //! fn's freeze; the drift pin beside the crate (`tests/caps_table.rs`)
 //! re-runs the replay and asserts the equality — the published score
 //! is the emitter's behaviour, never a parallel claim.
