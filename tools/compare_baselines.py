@@ -17,17 +17,47 @@ from pathlib import Path
 BASELINES = Path(__file__).parent.parent / "crates/aeolus-gpui/benches/baselines.json"
 
 
+TIME_RE = re.compile(r"([\d.]+)\s*(ns|µs|μs|ms|s)\b")
+FACTORS = {"ns": 1.0, "µs": 1e3, "μs": 1e3, "ms": 1e6, "s": 1e9}
+
+
+def _to_ns(fragment):
+    m = TIME_RE.search(fragment)
+    if not m:
+        return None
+    return float(m.group(1)) * FACTORS[m.group(2)]
+
+
 def parse_divan(text):
-    """Extract (bench, ns) pairs from divan's default output lines."""
+    """Extract (bench, median-ns) pairs from divan's default output.
+
+    Divan's tree output looks like::
+
+        perf_contract      fastest  │ slowest  │ median   │ mean     │ samples │ iters
+        ├─ cell_warm       1.452 µs │ 6.25 µs  │ 1.521 µs │ 1.844 µs │ 100     │ 100
+        ╰─ v0x_static_lane 39.69 ns │ 15.47 µs │ 48.69 ns │ 200.3 ns │ 100     │ 100
+
+    The bench name rides the first column behind a tree glyph
+    (`├─`/`╰─`) and the measurement is the *median* column (the third
+    `│`-separated field), not the first (fastest) value on the line.
+    Lines without the tree/column shape fall back to the plain
+    `name <value><unit>` form.
+    """
     out = {}
     for line in text.splitlines():
-        # divan formats: `name  <value><unit>  ...` — the time reg in ns.
-        m = re.match(r"\s*([\w/]+)\s+([\d.]+)\s*(ns|µs|ms)\b", line)
-        if not m:
+        stripped = line.strip().lstrip("├╰─ ").strip()
+        if "│" in stripped:
+            columns = stripped.split("│")
+            head = columns[0].strip().split()
+            if len(head) < 2 or len(columns) < 3:
+                continue
+            median = _to_ns(columns[2])
+            if median is not None:
+                out[head[0]] = median
             continue
-        name, value, unit = m.group(1), float(m.group(2)), m.group(3)
-        factor = {"ns": 1.0, "µs": 1e3, "ms": 1e6}[unit]
-        out[name] = value * factor
+        m = re.match(r"([\w/]+)\s+([\d.]+)\s*(ns|µs|μs|ms|s)\b", stripped)
+        if m:
+            out[m.group(1)] = float(m.group(2)) * FACTORS[m.group(3)]
     return out
 
 
