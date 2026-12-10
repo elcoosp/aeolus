@@ -1,0 +1,5 @@
+# Committed bytes are LF, everywhere. Without this, a Windows
+# checkout (core.autocrlf) rewrites text files to CRLF and every
+# committed-bytes drift pin (aeolus-data codegen, xtask book/caps)
+# fails against the LF regeneration.
+* text=auto eol=lf

@@ -183,5 +183,8 @@ jobs:
             # Explicit gnu target: cargo-fuzz's Linux default is the
             # musl triple, whose std the minimal nightly install does
             # not ship (and whose static libc rejects the sanitizer).
-            cargo +nightly fuzz run "$t" --target x86_64-unknown-linux-gnu -- -max_total_time=60 -rss_limit_mb=4096
+            # -detect_leaks=0: the pipeline interns via Box::leak by
+            # design (the leak pool the 'static IR strings ride), so
+            # LeakSanitizer would fail the first clean input.
+            cargo +nightly fuzz run "$t" --target x86_64-unknown-linux-gnu -- -max_total_time=60 -rss_limit_mb=4096 -detect_leaks=0
           done
