@@ -423,10 +423,12 @@ composes):
 
 ## Status & roadmap
 
-**v0.19.0** (2026-11). `aeolus-core` is publish-ready (`cargo package` is a CI gate); the V1 crates,
-backends, macros, runtime, CLI and xtask are **git-only** (`publish = false`) while the pipeline
-settles toward 1.0. The v0.x `Resolver`/`StylePlan` stay in-tree as the runtime lane **and** the
-differential oracle — no big-bang migration.
+**1.0.0-rc.1** (2026-12). `aeolus-core` is publish-ready (`cargo package` is a CI gate); the V1 crates,
+backends, macros, runtime, CLI and xtask are **git-only** (`publish = false`) while the release
+candidate settles toward 1.0. The v0.x `Resolver`/`StylePlan` stay in-tree as the runtime lane **and**
+the differential oracle — no big-bang migration. The release contract is drift-pinned:
+`cargo xtask verify-release` walks the rc state (version, propagation, publishing discipline, MSRV,
+the filed release records) and exits 1 on any drift.
 
 | Phase                   | Scope                                                                                                                                             | Status                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -435,7 +437,7 @@ differential oracle — no big-bang migration.
 | **P2** Full pipeline    | compile + theme passes, IR `cn()`, **all five emit arms**, customs, `DynCache`, arbitrary values, attribute fold, xtask generator                 | ✅ landed                      |
 | **P3** GPUI static      | `aeolus-codegen(-gpui)`, reworked `aeolus-macro`, `aeolus-rt`, `aeolus-gpui`; `ClassCell` dynamic lane; ring polyfill; shadow tier (`shadow-*` → GPUI's own `Vec<BoxShadow>`) | ✅ landed                      |
 | **P4** Env & state      | frame `Env`, dark/breakpoints, state layers, `AttrProbe` host seam                                                                                | ✅ landed                      |
-| **P5** Ecosystem        | gpui-rsx integration PR (`lower_class` seam ready), **LSP landed 2026-11** (`aeolus-lsp`: hover, diagnostics, completion and colour swatches over the same pipeline), gpui-component bridge, docs book, public benchmarks, **1.0-rc** | 🔜 next — the LSP row is in |
+| **P5** Ecosystem        | gpui-rsx integration PR (`lower_class` seam ready), **LSP landed 2026-11** (`aeolus-lsp`: hover, diagnostics, completion and colour swatches over the same pipeline), gpui-component bridge, docs book, public benchmarks, **1.0-rc** | ✅ landed — the LSP/CLI, the bridge (2026-11-22), the docs book and the benchmark face landed 2026-11; the gpui-rsx seams (`lower_class`/`lower_class_builder`, the `rsx.toml` importer) stand with the standalone lane as the fallback the plan names; **`1.0-rc` filed 2026-12** — the workspace resolves at `1.0.0-rc.1` and `cargo xtask verify-release` pins the release contract (the external gpui-rsx PR itself stays upstream) |
 | **P6** Breadth          | 5-backend re-target ✅ · ring + gradient lanes ✅ · motion pipeline ✅ · named containers + bounds seam + measuring wrapper ✅ · pseudo targets ✅ · project build ✅ | ✅ mostly — see boundaries     |
 
 **Open boundaries — typed, test-pinned, never silent:**
