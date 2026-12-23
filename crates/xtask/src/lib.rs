@@ -28,6 +28,13 @@
 //!                                        the structural contract
 //!                                        (SUMMARY entries, include
 //!                                        targets)
+//! cargo xtask verify-release           — the 1.0-rc release contract's
+//!                                        gate (plan §8's P5 row): the
+//!                                        workspace version on the rc
+//!                                        track, its propagation, the
+//!                                        publishing discipline, the
+//!                                        MSRV face and the release
+//!                                        records, exit 1 on ANY drift
 //! ```
 //!
 //! Both commands take `--root <dir>` to resolve the artifacts'
@@ -44,6 +51,7 @@
 use std::path::{Path, PathBuf};
 
 pub mod book;
+pub mod release;
 
 use aeolus_codegen::conformance::{Capability, Conformance, PropCapability, TableCaps, Tier};
 use aeolus_codegen_gpui::{Caps, unsupported_reason};
@@ -60,7 +68,8 @@ cargo xtask verify-tables [--root <dir>]\n    \
 cargo xtask gen-gpui-caps [--check] [--root <dir>]\n    \
 cargo xtask verify-gpui-caps [--root <dir>]\n    \
 cargo xtask gen-book [--check] [--root <dir>]\n    \
-cargo xtask verify-book [--root <dir>]\n\n\
+cargo xtask verify-book [--root <dir>]\n    \
+cargo xtask verify-release [--root <dir>]\n\n\
 commands:\n    \
 list             print every committed artifact (name + workspace path)\n    \
 gen-tables       regenerate every artifact's committed bytes from the rows\n    \
@@ -70,7 +79,10 @@ verify-gpui-caps the capability table's focused drift gate (exit 1 on drift)\n  
 gen-book         regenerate the docs book's generated chapters (the CLI reference,\n    \
                  from the CLI crate's own USAGE)\n    \
 verify-book      the book's drift gate: the generated chapters' bytes plus the\n    \
-                 structural contract (SUMMARY entries, include targets) — exit 1 on any\n\n\
+                 structural contract (SUMMARY entries, include targets) — exit 1 on any\n    \
+verify-release   the 1.0-rc release contract's gate (the P5 row's `1.0-rc` deliverable):\n    \
+                 the workspace version on the rc track, its propagation, the publishing\n    \
+                 discipline, the MSRV face and the release records — exit 1 on any\n\n\
 flags:\n    \
 --check        gen commands: compare instead of write (the verify behaviour)\n    \
 --root <dir>   resolve the artifacts' workspace-relative paths against <dir>\n    \
@@ -613,6 +625,7 @@ where
         }
         "gen-book" => book::gen_book(&root, check, out),
         "verify-book" => book::verify(&root, out),
+        "verify-release" => release::verify(&root, out),
         other => {
             let _ = writeln!(err, "unknown command {other:?}\n{USAGE}");
             EXIT_USAGE
